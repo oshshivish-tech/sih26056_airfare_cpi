@@ -226,11 +226,25 @@ export const MOCK_DAILY_CPI: DailyFarePoint[] = [
   { date: '2026-11-26', dayLabel: '26 Nov (Thu)', dailyJevonsIndex: 110.9, dailyAvgFare: 5379, movingAverage7d: 5558, scrapedQuotesCount: 3650, isWeekend: false },
   { date: '2026-11-27', dayLabel: '27 Nov (Fri)', dailyJevonsIndex: 116.5, dailyAvgFare: 5651, movingAverage7d: 5548, scrapedQuotesCount: 3650, isWeekend: true },
   { date: '2026-11-28', dayLabel: '28 Nov (Sat)', dailyJevonsIndex: 121.9, dailyAvgFare: 5910, movingAverage7d: 5536, scrapedQuotesCount: 3650, isWeekend: true },
-  { date: '2026-11-29', dayLabel: '29 Nov (Sun - Today)', dailyJevonsIndex: 118.1, dailyAvgFare: 5727, movingAverage7d: 5513, scrapedQuotesCount: 3650, isWeekend: true }
+  { date: '2026-11-29', dayLabel: '29 Nov (Sun)', dailyJevonsIndex: 118.1, dailyAvgFare: 5727, movingAverage7d: 5513, scrapedQuotesCount: 3650, isWeekend: true },
+  { date: '2026-11-30', dayLabel: '30 Nov (Mon - Today)', dailyJevonsIndex: 110.8, dailyAvgFare: 5372, movingAverage7d: 5513, scrapedQuotesCount: 3650, isWeekend: false }
 ];
 
 // Sample Outliers Detected & Excluded by Algorithm
 export const MOCK_OUTLIERS: OutlierRecord[] = [
+  {
+    id: 'out-430',
+    flightNumber: '6E-4130',
+    corridor: 'DEL ↔ BOM',
+    airline: 'IndiGo',
+    observedFare: 20414,
+    expectedRouteMedianFare: 5372,
+    zScore: 4.8,
+    iqrBounds: [3492, 8327],
+    action: 'EXCLUDED_FROM_INDEX',
+    reason: 'LAST_MINUTE_SCALPING',
+    timestamp: '2026-11-30 02:00:15'
+  },
   {
     id: 'out-429',
     flightNumber: '6E-4129',
