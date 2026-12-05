@@ -230,11 +230,25 @@ export const MOCK_DAILY_CPI: DailyFarePoint[] = [
   { date: '2026-11-30', dayLabel: '30 Nov (Mon)', dailyJevonsIndex: 110.8, dailyAvgFare: 5372, movingAverage7d: 5513, scrapedQuotesCount: 3650, isWeekend: false },
   { date: '2026-12-01', dayLabel: '01 Dec (Tue)', dailyJevonsIndex: 106.0, dailyAvgFare: 5141, movingAverage7d: 5498, scrapedQuotesCount: 3650, isWeekend: false },
   { date: '2026-12-02', dayLabel: '02 Dec (Wed)', dailyJevonsIndex: 107.2, dailyAvgFare: 5198, movingAverage7d: 5483, scrapedQuotesCount: 3650, isWeekend: false },
-  { date: '2026-12-04', dayLabel: '04 Dec (Fri - Today)', dailyJevonsIndex: 119.0, dailyAvgFare: 5770, movingAverage7d: 5538, scrapedQuotesCount: 3650, isWeekend: true }
+  { date: '2026-12-04', dayLabel: '04 Dec (Fri)', dailyJevonsIndex: 119.0, dailyAvgFare: 5770, movingAverage7d: 5538, scrapedQuotesCount: 3650, isWeekend: true },
+  { date: '2026-12-05', dayLabel: '05 Dec (Sat - Today)', dailyJevonsIndex: 120.2, dailyAvgFare: 5831, movingAverage7d: 5564, scrapedQuotesCount: 3650, isWeekend: true }
 ];
 
 // Sample Outliers Detected & Excluded by Algorithm
 export const MOCK_OUTLIERS: OutlierRecord[] = [
+  {
+    id: 'out-505',
+    flightNumber: 'AI-4205',
+    corridor: 'BOM ↔ BLR',
+    airline: 'Air India',
+    observedFare: 27989,
+    expectedRouteMedianFare: 5831,
+    zScore: 4.3,
+    iqrBounds: [3790, 9038],
+    action: 'EXCLUDED_FROM_INDEX',
+    reason: 'LAST_MINUTE_SCALPING',
+    timestamp: '2026-12-05 02:00:15'
+  },
   {
     id: 'out-504',
     flightNumber: '6E-4204',
