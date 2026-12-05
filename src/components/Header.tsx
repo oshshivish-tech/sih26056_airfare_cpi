@@ -46,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
           <span className="text-slate-400">|</span>
           <span className="text-slate-300">
-            YoY Inflation: <strong className={yoyInflation >= 0 ? "text-emerald-400 ml-1" : "text-rose-400 ml-1"}>+{yoyInflation}%</strong>
+            YoY Inflation: <strong className={yoyInflation >= 0 ? "text-emerald-400 ml-1" : "text-rose-400 ml-1"}>{yoyInflation >= 0 ? '+' : ''}{yoyInflation}%</strong>
           </span>
           <span className="text-slate-400">|</span>
           <span>Top Corridor: <strong className="text-slate-100">DEL ↔ BOM (₹5,420, +2.4%)</strong></span>

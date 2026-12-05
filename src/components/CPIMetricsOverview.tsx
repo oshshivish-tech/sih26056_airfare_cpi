@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, ShieldCheck, Database, Filter, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { TrendingUp, ShieldCheck, Database, Filter, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
 import { CPIIndexPoint, DailyFarePoint } from '../types';
 
 interface CPIMetricsOverviewProps {
@@ -59,9 +59,13 @@ export const CPIMetricsOverview: React.FC<CPIMetricsOverviewProps> = ({
           <span className="text-xs text-slate-400 font-medium">(Base = 100)</span>
         </div>
         <div className="flex items-center justify-between text-xs mt-3 text-slate-300 font-medium border-t border-slate-800/80 pt-2">
-          <span className="flex items-center text-emerald-400">
-            <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
-            +{currentPoint.momInflationRate}% MoM
+          <span className={`flex items-center ${currentPoint.momInflationRate >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {currentPoint.momInflationRate >= 0 ? (
+              <ArrowUpRight className="w-3.5 h-3.5 mr-0.5" />
+            ) : (
+              <ArrowDownRight className="w-3.5 h-3.5 mr-0.5" />
+            )}
+            {currentPoint.momInflationRate >= 0 ? '+' : ''}{currentPoint.momInflationRate}% MoM
           </span>
           {latestDailyPoint && (
             <span className="text-[11px] font-mono bg-sky-950/80 text-sky-300 border border-sky-800/50 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -83,7 +87,7 @@ export const CPIMetricsOverview: React.FC<CPIMetricsOverviewProps> = ({
         </div>
         <div className="flex items-baseline space-x-2 my-1">
           <span className="text-3xl font-extrabold tracking-tight text-white font-mono">
-            +{currentPoint.yoyInflationRate}%
+            {currentPoint.yoyInflationRate >= 0 ? '+' : ''}{currentPoint.yoyInflationRate}%
           </span>
           <span className="text-xs text-slate-400 font-medium">{comparisonLabel}</span>
         </div>

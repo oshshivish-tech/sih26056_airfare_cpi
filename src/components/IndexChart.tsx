@@ -72,7 +72,7 @@ export const IndexChart: React.FC<IndexChartProps> = ({
             {isLiveScraped && (
               <span className="px-2 py-0.5 text-[10px] font-mono bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded-full flex items-center gap-1.5 animate-pulse">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                Live Index Ingestion Active (Sep 2026)
+                Live Index Ingestion Active ({(data.find(d => d.periodLabel.includes('Live')) || data[data.length - 1])?.periodLabel.split('(')[0].trim() || 'Live'})
               </span>
             )}
           </div>

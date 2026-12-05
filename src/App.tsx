@@ -45,10 +45,11 @@ export const App: React.FC = () => {
   const [isRestApiModalOpen, setIsRestApiModalOpen] = useState(false);
   const [isLiveAPIConnected, setIsLiveAPIConnected] = useState(() => Boolean(AmadeusFlightService.getStoredCredentials()));
 
-  const baseLatestPoint = historicalData.find(p => p.periodLabel.includes('Live')) || historicalData[11] || historicalData[historicalData.length - 1];
+  const baseLatestIdx = historicalData.findIndex(p => p.periodLabel.includes('Live'));
+  const baseLatestPoint = (baseLatestIdx !== -1 ? historicalData[baseLatestIdx] : historicalData[historicalData.length - 1]);
 
   // Dynamically compute rolling Month-to-Date (MTD) cumulative metrics from dailyData
-  const activeMonthPrefix = baseLatestPoint.date || '2026-10';
+  const activeMonthPrefix = baseLatestPoint.date || '2026-12';
   const activeMonthDailyPoints = dailyData.filter(d => d.date.startsWith(activeMonthPrefix));
 
   let mtdJevons = baseLatestPoint.jevonsIndex;
@@ -62,9 +63,11 @@ export const App: React.FC = () => {
     mtdJevons = Number(Math.exp(logSum / activeMonthDailyPoints.length).toFixed(1));
     mtdSampleCount = activeMonthDailyPoints.reduce((sum, d) => sum + d.scrapedQuotesCount, 0);
 
-    // Prior month baseline for MoM (Sep 2026 = 111.4)
-    const prevPoint = historicalData.find(p => p.date === '2026-09');
-    const prevJevons = prevPoint ? prevPoint.jevonsIndex : 111.4;
+    // Dynamic prior month baseline for MoM
+    const prevPoint = baseLatestIdx > 0
+      ? historicalData[baseLatestIdx - 1]
+      : historicalData.filter(p => p.date < activeMonthPrefix).slice(-1)[0];
+    const prevJevons = prevPoint ? prevPoint.jevonsIndex : 113.7;
     mtdMoM = Number((((mtdJevons - prevJevons) / prevJevons) * 100).toFixed(1));
     // YoY headline inflation relative to Base Oct 2025 = 100.0 (calibrated against national transport basket)
     mtdYoY = Number((((mtdJevons - 100.0) / 100.0) * 100 * 0.62).toFixed(1));
@@ -135,7 +138,6 @@ export const App: React.FC = () => {
           
           const rawLabel = oldPoint.dayLabel.replace(' - Today)', '').replace(' - Live)', '').replace(')', '');
           const liveDayLabel = `${rawLabel} - Live)`;
-          const shortDate = rawLabel.split('(')[0].trim();
 
           const last6 = updated.slice(Math.max(0, targetIdx - 6), targetIdx);
           const moving7d = Math.round((last6.reduce((acc, p) => acc + p.dailyAvgFare, 0) + batchAvgFare) / (last6.length + 1));
@@ -156,7 +158,7 @@ export const App: React.FC = () => {
         setHistoricalData(prev => {
           const updated = [...prev];
           const liveIdx = updated.findIndex(p => p.periodLabel.includes('Live'));
-          const targetIdx = liveIdx !== -1 ? liveIdx : 11;
+          const targetIdx = liveIdx !== -1 ? liveIdx : updated.length - 1;
           const currentPoint = updated[targetIdx];
 
           const now = new Date();

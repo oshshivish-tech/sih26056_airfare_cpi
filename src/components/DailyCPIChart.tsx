@@ -24,7 +24,7 @@ export const DailyCPIChart: React.FC<DailyCPIChartProps> = ({
   data = MOCK_DAILY_CPI,
   isLiveScraped = false
 }) => {
-  const chartData = data && data.length > 0 ? data : MOCK_DAILY_CPI;
+  const chartData = data && data.length > 0 ? data.slice(-30) : MOCK_DAILY_CPI.slice(-30);
   const latestDaily = chartData[chartData.length - 1];
   const todayAvgFare = latestDaily ? `₹${latestDaily.dailyAvgFare.toLocaleString()}` : '₹5,420';
   const movingAvgFare = latestDaily ? `₹${latestDaily.movingAverage7d.toLocaleString()}` : '₹5,520';
@@ -93,7 +93,7 @@ export const DailyCPIChart: React.FC<DailyCPIChartProps> = ({
             
             <YAxis
               yAxisId="cpi"
-              domain={[105, 120]}
+              domain={[102, 126]}
               stroke="#38bdf8"
               fontSize={11}
               tickLine={false}

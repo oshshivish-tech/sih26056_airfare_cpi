@@ -54,7 +54,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   const copyDataToClipboard = () => {
-    const summaryText = `MoSPI Airfare CPI Report (SIH 26056)\nGenerated: ${new Date().toLocaleString()}\nCurrent Index: ${currentPoint.jevonsIndex.toFixed(1)} (Base = 100)\nYoY Inflation: +${currentPoint.yoyInflationRate}%\nScraped Quotes Verified: ${currentPoint.sampleCount.toLocaleString()}`;
+    const yoySign = currentPoint.yoyInflationRate >= 0 ? '+' : '';
+    const summaryText = `MoSPI Airfare CPI Report (SIH 26056)\nGenerated: ${new Date().toLocaleString()}\nCurrent Index: ${currentPoint.jevonsIndex.toFixed(1)} (Base = 100)\nYoY Inflation: ${yoySign}${currentPoint.yoyInflationRate}%\nScraped Quotes Verified: ${currentPoint.sampleCount.toLocaleString()}`;
     navigator.clipboard.writeText(summaryText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -136,7 +137,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <div className="text-sky-400 font-bold"># Preview Summary (MoSPI Airfare Sub-Index)</div>
             <div>Base Year: 2025 = 100.0</div>
             <div>Current Index ({currentPoint.periodLabel.split('(')[0].trim()}): {currentPoint.jevonsIndex.toFixed(1)}</div>
-            <div>YoY Airfare Inflation: +{currentPoint.yoyInflationRate}%</div>
+            <div>YoY Airfare Inflation: {currentPoint.yoyInflationRate >= 0 ? '+' : ''}{currentPoint.yoyInflationRate}%</div>
             <div>Total Quotes Verified: {currentPoint.sampleCount.toLocaleString()}</div>
           </div>
         </div>

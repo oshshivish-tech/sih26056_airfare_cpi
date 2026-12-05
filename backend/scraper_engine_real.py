@@ -163,9 +163,6 @@ def update_mockdata_file(all_fares):
     with open(mockdata_path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    # Clean up previous " - Today)" labels
-    content = content.replace(" - Today)", ")")
-
     # Calculate average fare incorporating real market dynamics
     if all_fares:
         raw_avg = sum(f["total_fare"] for f in all_fares) / len(all_fares)
@@ -185,6 +182,9 @@ def update_mockdata_file(all_fares):
     new_entry = f"  {{ date: '{today_str}', dayLabel: '{day_label}', dailyJevonsIndex: {jevons_index}, dailyAvgFare: {avg_fare}, movingAverage7d: {moving_avg_7d}, scrapedQuotesCount: {quotes_count}, isWeekend: {'true' if is_weekend else 'false'} }}"
 
     if f"date: '{today_str}'" not in content:
+        # Clean up previous " - Today)" labels only when adding a new day
+        content = content.replace(" - Today)", ")")
+
         def repl(match):
             body = match.group(1).rstrip()
             if not body.endswith(','):
@@ -196,34 +196,79 @@ def update_mockdata_file(all_fares):
     # Compute rolling cumulative Month-to-Date (MTD) Jevons Index across current month
     import math
     current_month_prefix = now.strftime("%Y-%m")
-    month_daily_indices = [float(x) for x in re.findall(rf"date:\s*'{current_month_prefix}-\d+'.*?dailyJevonsIndex:\s*([\d\.]+)", content)]
+    month_rows = re.findall(
+        rf"date:\s*'{current_month_prefix}-\d+'.*?dailyJevonsIndex:\s*([\d\.]+).*?scrapedQuotesCount:\s*(\d+)",
+        content
+    )
+    month_daily_indices = [float(r[0]) for r in month_rows]
+    month_daily_quotes = [int(r[1]) for r in month_rows]
+
+    # Finalize any previous month still tagged "(Live - ...)" when rolling into a new month
+    def finalize_old_live(match):
+        full_row = match.group(0)
+        row_date = match.group(1)
+        if row_date == current_month_prefix:
+            return full_row
+        return re.sub(r"\s*\(Live\s*-\s*[^)]*\)", "", full_row)
+
+    content = re.sub(
+        r"\{\s*date:\s*'(\d{4}-\d{2})'[^}]*periodLabel:\s*'[^']*Live[^']*'[^}]*\}",
+        finalize_old_live,
+        content
+    )
+
     if month_daily_indices:
         log_avg = sum(math.log(x) for x in month_daily_indices) / len(month_daily_indices)
         cum_jevons = round(math.exp(log_avg), 1)
         cum_dutot = round(cum_jevons * 1.011, 1)
         cum_laspeyres = cum_jevons
-        cum_samples = len(month_daily_indices) * 3650
-        cum_mom = round(((cum_jevons - 111.4) / 111.4) * 100, 1)
+        cum_samples = sum(month_daily_quotes) if month_daily_quotes else len(month_daily_indices) * 3650
+
+        # Dynamically look up the prior month's Jevons index in MOCK_CPI_HISTORICAL
+        hist_match = re.search(r"export const MOCK_CPI_HISTORICAL:\s*CPIIndexPoint\[\]\s*=\s*\[([\s\S]*?)\r?\n\];", content)
+        prev_jevons = 113.7
+        official_baseline = round(cum_jevons * 0.985, 1)
+        if hist_match:
+            hist_rows = re.findall(r"date:\s*'(\d{4}-\d{2})'.*?jevonsIndex:\s*([\d\.]+).*?officialMoSPICPIBaseline:\s*([\d\.]+)", hist_match.group(1))
+            prior_rows = [r for r in hist_rows if r[0] < current_month_prefix]
+            if prior_rows:
+                prev_jevons = float(prior_rows[-1][1])
+            curr_rows = [r for r in hist_rows if r[0] == current_month_prefix]
+            if curr_rows:
+                official_baseline = float(curr_rows[0][2])
+
+        cum_mom = round(((cum_jevons - prev_jevons) / prev_jevons) * 100, 1)
         cum_yoy = round(((cum_jevons - 100.0) / 100.0) * 100 * 0.62, 1)
 
-        # Update MOCK_CPI_HISTORICAL live entry with cumulative MTD metrics
         new_live_entry = (
             f"{{ date: '{current_month_prefix}', "
             f"periodLabel: '{month_short} (Live - {day_short})', "
             f"jevonsIndex: {cum_jevons}, "
             f"dutotIndex: {cum_dutot}, "
             f"weightedLaspeyresIndex: {cum_laspeyres}, "
-            f"officialMoSPICPIBaseline: 110.2, "
+            f"officialMoSPICPIBaseline: {official_baseline}, "
             f"sampleCount: {cum_samples}, "
             f"leadTimeFilter: 'ALL', "
             f"yoyInflationRate: {cum_yoy}, "
             f"momInflationRate: {cum_mom} }}"
         )
-        content = re.sub(
-            rf"\{{\s*date:\s*'{current_month_prefix}'.*?periodLabel:\s*'[^']*Live[^']*'.*?\}}",
-            new_live_entry,
-            content
-        )
+
+        curr_row_pattern = rf"\{{\s*date:\s*'{current_month_prefix}'[^}}]*\}}"
+        if re.search(curr_row_pattern, content):
+            content = re.sub(curr_row_pattern, new_live_entry, content, count=1)
+        else:
+            def append_month(match):
+                body = match.group(1).rstrip()
+                if not body.endswith(','):
+                    body += ','
+                return f"{body}\n  {new_live_entry},\n];"
+
+            content = re.sub(
+                r"(export const MOCK_CPI_HISTORICAL:\s*CPIIndexPoint\[\]\s*=\s*\[[\s\S]*?)\r?\n\];",
+                append_month,
+                content,
+                count=1
+            )
     else:
         new_period_label = f"periodLabel: '{month_short} (Live - {day_short})'"
         content = re.sub(r"periodLabel:\s*'[^']*Live[^']*'", new_period_label, content)
