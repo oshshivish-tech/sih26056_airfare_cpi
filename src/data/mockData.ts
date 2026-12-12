@@ -110,7 +110,7 @@ export const MOCK_CPI_HISTORICAL: CPIIndexPoint[] = [
   { date: '2026-09', periodLabel: 'Sep 2026', jevonsIndex: 111.4, dutotIndex: 112.5, weightedLaspeyresIndex: 111.0, officialMoSPICPIBaseline: 109.5, sampleCount: 26150, leadTimeFilter: 'ALL', yoyInflationRate: 6.9, momInflationRate: 1.5 },
   { date: '2026-10', periodLabel: 'Oct 2026', jevonsIndex: 113.7, dutotIndex: 115.0, weightedLaspeyresIndex: 113.7, officialMoSPICPIBaseline: 110.2, sampleCount: 113150, leadTimeFilter: 'ALL', yoyInflationRate: 8.5, momInflationRate: 2.1 },
   { date: '2026-11', periodLabel: 'Nov 2026', jevonsIndex: 113.7, dutotIndex: 115.0, weightedLaspeyresIndex: 113.7, officialMoSPICPIBaseline: 114.5, sampleCount: 109500, leadTimeFilter: 'ALL', yoyInflationRate: 8.5, momInflationRate: 0.0 },
-  { date: '2026-12', periodLabel: 'Dec 2026 (Live - 11 Dec)', jevonsIndex: 112.8, dutotIndex: 114.0, weightedLaspeyresIndex: 112.8, officialMoSPICPIBaseline: 118.9, sampleCount: 36500, leadTimeFilter: 'ALL', yoyInflationRate: 7.9, momInflationRate: -0.8 },
+  { date: '2026-12', periodLabel: 'Dec 2026 (Live - 12 Dec)', jevonsIndex: 113.5, dutotIndex: 114.7, weightedLaspeyresIndex: 113.5, officialMoSPICPIBaseline: 118.9, sampleCount: 40150, leadTimeFilter: 'ALL', yoyInflationRate: 8.4, momInflationRate: -0.2 },
 ];
 
 // 30-Day Day-Wise (Daily) Airfare CPI Index & Daily Average Fare Tracking
@@ -238,11 +238,25 @@ export const MOCK_DAILY_CPI: DailyFarePoint[] = [
   { date: '2026-12-08', dayLabel: '08 Dec (Tue)', dailyJevonsIndex: 107.2, dailyAvgFare: 5199, movingAverage7d: 5481, scrapedQuotesCount: 3650, isWeekend: false },
   { date: '2026-12-09', dayLabel: '09 Dec (Wed)', dailyJevonsIndex: 107.6, dailyAvgFare: 5217, movingAverage7d: 5492, scrapedQuotesCount: 3650, isWeekend: false },
   { date: '2026-12-10', dayLabel: '10 Dec (Thu)', dailyJevonsIndex: 112.1, dailyAvgFare: 5437, movingAverage7d: 5526, scrapedQuotesCount: 3650, isWeekend: false },
-  { date: '2026-12-11', dayLabel: '11 Dec (Fri - Today)', dailyJevonsIndex: 118.1, dailyAvgFare: 5727, movingAverage7d: 5520, scrapedQuotesCount: 3650, isWeekend: true }
+  { date: '2026-12-11', dayLabel: '11 Dec (Fri)', dailyJevonsIndex: 118.1, dailyAvgFare: 5727, movingAverage7d: 5520, scrapedQuotesCount: 3650, isWeekend: true },
+  { date: '2026-12-12', dayLabel: '12 Dec (Sat - Today)', dailyJevonsIndex: 121.2, dailyAvgFare: 5876, movingAverage7d: 5526, scrapedQuotesCount: 3650, isWeekend: true }
 ];
 
 // Sample Outliers Detected & Excluded by Algorithm
 export const MOCK_OUTLIERS: OutlierRecord[] = [
+  {
+    id: 'out-512',
+    flightNumber: 'AI-4212',
+    corridor: 'BOM ↔ BLR',
+    airline: 'Air India',
+    observedFare: 28205,
+    expectedRouteMedianFare: 5876,
+    zScore: 5.0,
+    iqrBounds: [3819, 9108],
+    action: 'EXCLUDED_FROM_INDEX',
+    reason: 'LAST_MINUTE_SCALPING',
+    timestamp: '2026-12-12 02:00:15'
+  },
   {
     id: 'out-511',
     flightNumber: '6E-4211',
